@@ -1642,6 +1642,7 @@ body{
     <button class="tab-btn" data-tab="todos">✅ 待办</button>
     <button class="tab-btn" data-tab="rewards">🎁 奖励</button>
     <button class="tab-btn" data-tab="plan">📋 计划</button>
+    <button class="tab-btn" data-tab="scheduler">调度台</button>
   </div>
 
   <!-- Tab Contents -->
@@ -1678,6 +1679,9 @@ body{
   <div class="tab-content" id="tab-plan">
     <div id="planContainer"></div>
   </div>
+  <section class="tab-content" id="tab-scheduler" aria-label="学习调度台" inert>
+    <iframe id="schedulerFrame" title="小狐狸学习调度台" style="display:block;width:100%;height:78vh;min-height:450px;border:0"></iframe>
+  </section>
   </div><!-- .tab-stage -->
 </div>
 
@@ -6666,7 +6670,7 @@ function updateFab(){
     if(activeContent){ tab = activeContent.id.replace('tab-',''); }
   }
   tab = tab || 'habits';
-  if(tab === 'study' || tab === 'summary' || tab === 'plan'){
+  if(tab === 'study' || tab === 'summary' || tab === 'plan' || tab === 'scheduler'){
     fab.classList.add('hidden');
   }else{
     fab.classList.remove('hidden');
@@ -7738,9 +7742,12 @@ document.getElementById('app').addEventListener('keydown', function(e){
 });
 
 // ========== Tabs ==========
-const TAB_ORDER = ['habits','dailies','todos','rewards','plan','study','summary'];
+const TAB_ORDER = ['habits','dailies','todos','rewards','plan','scheduler','study','summary'];
 
 function switchTab(tab){
+  document.getElementById('tab-scheduler').inert = tab !== 'scheduler';
+  const frame = document.getElementById('schedulerFrame');
+  if(tab === 'scheduler' && !frame.hasAttribute('src')) frame.src = './fox-scheduler.html';
   const oldActive = document.querySelector('.tab-content.active');
   const oldIdx = oldActive ? TAB_ORDER.indexOf(oldActive.id.replace('tab-','')) : -1;
   const newIdx = TAB_ORDER.indexOf(tab);
