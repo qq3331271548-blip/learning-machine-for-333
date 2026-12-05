@@ -1516,6 +1516,14 @@ body{
     transition-duration:0.01ms !important;
   }
 }
+#schedulerView{position:relative;inset:auto;margin:0 auto;width:100%;max-width:480px;padding:0;border:0;color:var(--text);background:var(--bg)}
+#schedulerView:modal{position:fixed;inset:0;margin:0;width:100%;max-width:none;height:100%;height:100dvh;max-height:none;box-sizing:border-box;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#schedulerView::backdrop{background:var(--bg)}
+html:has(#schedulerView:modal){overflow:hidden}
+#schedulerFrame{display:block;width:100%;height:78vh;height:max(78dvh,520px);min-height:450px;border:0}
+#schedulerView:modal #schedulerFrame{flex:1;min-height:0;height:0}
+.scheduler-tools{display:flex;align-items:center;justify-content:space-between;padding:4px 8px;gap:8px}
+#schedulerSize{min-height:44px;background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:0 12px;font:inherit;cursor:pointer}
 </style>
 </head>
 <body>
@@ -1680,7 +1688,10 @@ body{
     <div id="planContainer"></div>
   </div>
   <section class="tab-content" id="tab-scheduler" aria-label="学习调度台" inert>
-    <iframe id="schedulerFrame" title="小狐狸学习调度台" style="display:block;width:100%;height:78vh;min-height:450px;border:0"></iframe>
+    <dialog open id="schedulerView" aria-label="调度台视图">
+      <div class="scheduler-tools"><strong>学习调度台</strong><button type="button" id="schedulerSize" aria-expanded="false" aria-controls="schedulerFrame">展开调度台</button></div>
+      <iframe id="schedulerFrame" title="小狐狸学习调度台"></iframe>
+    </dialog>
   </section>
   </div><!-- .tab-stage -->
 </div>
@@ -7743,6 +7754,18 @@ document.getElementById('app').addEventListener('keydown', function(e){
 
 // ========== Tabs ==========
 const TAB_ORDER = ['habits','dailies','todos','rewards','plan','scheduler','study','summary'];
+const schedulerView = document.getElementById('schedulerView');
+const schedulerSize = document.getElementById('schedulerSize');
+function setSchedulerExpanded(expanded){
+  if(schedulerView.matches(':modal') === expanded) return;
+  schedulerView.close();
+  if(expanded) schedulerView.showModal(); else schedulerView.show();
+  schedulerSize.textContent = expanded ? '收起到主页' : '展开调度台';
+  schedulerSize.setAttribute('aria-expanded', String(expanded));
+  schedulerSize.focus({preventScroll:true});
+}
+schedulerSize.onclick = () => setSchedulerExpanded(!schedulerView.matches(':modal'));
+schedulerView.oncancel = e => { e.preventDefault(); setSchedulerExpanded(false); };
 
 function switchTab(tab){
   document.getElementById('tab-scheduler').inert = tab !== 'scheduler';
